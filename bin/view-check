@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""view-check: check a view bundle by the viewer's rules.
+
+    view-check FOLDER    prints one line per fault; exit 0 when the bundle is sound, 1 when not, 2 on bad usage
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "python"))
+from view_pack import bundle  # noqa: E402
+
+
+def main(argv):
+    if len(argv) != 1 or argv[0] in ("-h", "--help"):
+        print(__doc__.strip(), file=sys.stdout if argv[:1] in (["-h"], ["--help"]) else sys.stderr)
+        return 0 if argv[:1] in (["-h"], ["--help"]) else 2
+    found = bundle.faults(argv[0])
+    for line in found:
+        print(line)
+    if not found:
+        print("view-check: %s is sound" % argv[0])
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
